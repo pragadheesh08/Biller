@@ -3,8 +3,6 @@ package org.biller.modules.customer.repository;
 import java.sql.SQLException;
 import java.util.List;
 import java.util.Optional;
-
-import org.biller.modules.customer.dto.CreateCustomerRequest;
 import org.biller.modules.customer.model.Customer;
 
 public interface CustomerRepository {

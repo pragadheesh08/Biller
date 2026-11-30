@@ -4,6 +4,7 @@ import java.sql.SQLException;
 import java.util.List;
 import java.util.Optional;
 
+import org.biller.modules.customer.dto.CreateCustomerRequest;
 import org.biller.modules.customer.model.Customer;
 
 public interface CustomerRepository {
@@ -20,10 +21,10 @@ public interface CustomerRepository {
     Optional<Customer> findByCustomername(String name)
         throws SQLException;
     
-    boolean updateCustomername(long id, String newName)
+    boolean updateCustomer(Customer c)
         throws SQLException;
 
-    Optional<Customer> deleteCustomer(long ID)
+    Optional<Customer> deleteCustomer(long id)
         throws SQLException;
 
 }

@@ -122,25 +122,33 @@ public class JdbcCustomerRepository implements CustomerRepository {
     }
 
     // 5. Update Customer Name
-    @Override
-    public boolean updateCustomername(long id, String newName)
+    @Override 
+    public boolean updateCustomer(Customer c)
             throws SQLException {
 
         String sql = """
             UPDATE customers
-            SET name = ?
+            SET name = ?,
+                contact_no = ?,
+                address_line1 = ?,
+                address_line2 = ?,
+                address_line3 = ?
             WHERE id = ?
             """;
 
         try (Connection con = dataSource.getConnection();
-             PreparedStatement ps = con.prepareStatement(sql)) {
+            PreparedStatement ps = con.prepareStatement(sql)) {
 
-            ps.setString(1, newName);
-            ps.setLong(2, id);
+            ps.setString(1, c.name());
+            ps.setString(2, c.contact_no());
+            ps.setString(3, c.address_line1());
+            ps.setString(4, c.address_line2());
+            ps.setString(5, c.address_line3());
+            ps.setLong(6, c.id());
 
             return ps.executeUpdate() > 0;
-        }
     }
+}
 
     // 6. Delete Customer
     @Override

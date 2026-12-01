@@ -1,2 +1,8 @@
+CREATE TYPE user_role AS ENUM (
+    'ADMIN',
+    'USER',
+    'MODERATOR'
+);
+
 ALTER TABLE users
-ADD COLUMN roles VARCHAR(50) NOT NULL DEFAULT 'USER';
+ADD COLUMN roles user_role NOT NULL DEFAULT 'USER';

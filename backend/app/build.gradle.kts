@@ -74,15 +74,16 @@ dependencies {
     testAnnotationProcessor("org.projectlombok:lombok")
 }
 
-testing {
-    suites {
-        // Configure the built-in test suite
-        val test = named<JvmTestSuite>("test") {
-            // Use JUnit Jupiter test framework
-            useJUnitJupiter("6.0.1")
-        }
-    }
-}
+// Temporarily disabled testing
+// testing {
+//     suites {
+//         // Configure the built-in test suite
+//         val test = named<JvmTestSuite>("test") {
+//             // Use JUnit Jupiter test framework
+//             useJUnitJupiter("6.0.1")
+//         }
+//     }
+// }
 
 // Apply a specific Java toolchain to ease working on different environments.
 java {

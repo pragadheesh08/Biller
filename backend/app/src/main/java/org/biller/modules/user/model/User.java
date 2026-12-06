@@ -6,6 +6,7 @@ public record User(
     Long id,
     String username,
     String email,
+    Role role,
     String passwordHash,
     Instant createdAt
 ) {}

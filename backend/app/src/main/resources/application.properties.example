@@ -11,3 +11,5 @@ spring.datasource.hikari.pool-name=ApplicationPool
 spring.flyway.enabled=true
 spring.flyway.locations=classpath:db/migration
 spring.flyway.validate-migration-naming=true
+
+jwt.secret=your-secret-key

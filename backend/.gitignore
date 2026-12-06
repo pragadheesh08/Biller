@@ -10,3 +10,4 @@ bin
 
 app/src/main/resources/application.properties
 .vscode
+bin

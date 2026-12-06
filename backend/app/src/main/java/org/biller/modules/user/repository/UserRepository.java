@@ -19,7 +19,7 @@ public interface UserRepository {
     boolean updateUsername(long id, String newName)
         throws SQLException;
 
-    boolean verifyPassword(String username, String password)
+    boolean existsByUsername(String username)
         throws SQLException;
 
 }

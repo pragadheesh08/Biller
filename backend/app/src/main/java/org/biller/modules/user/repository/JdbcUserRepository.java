@@ -1,5 +1,6 @@
 package org.biller.modules.user.repository;
 
+import org.biller.modules.user.model.Role;
 import org.biller.modules.user.model.User;
 import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -19,17 +20,6 @@ public class JdbcUserRepository implements UserRepository {
         this.dataSource = dataSource;
     }
 
-    private final PasswordEncoder encoder =
-            Argon2PasswordEncoder.defaultsForSpringSecurity_v5_8();
-
-    public String hash(String password) {
-        return encoder.encode(password);
-    }
-
-    public boolean verify(String password, String hash) {
-        return encoder.matches(password, hash);
-    }
-
     private User mapUser(ResultSet rs) throws SQLException {
 
         Timestamp timestamp = rs.getTimestamp("created_at");
@@ -38,6 +28,7 @@ public class JdbcUserRepository implements UserRepository {
             rs.getLong("id"),
             rs.getString("username"),
             rs.getString("email"),
+            Role.valueOf(rs.getString("role")),
             rs.getString("password_hash"),
             timestamp.toInstant()
         );
@@ -50,7 +41,7 @@ public class JdbcUserRepository implements UserRepository {
         String sql = """
             INSERT INTO users (username, email, password_hash)
             VALUES (?, ?, ?)
-            RETURNING id, username, email, created_at, password_hash
+            RETURNING id, username, email, role, created_at, password_hash
             """;
 
         try (
@@ -61,7 +52,7 @@ public class JdbcUserRepository implements UserRepository {
 
             statement.setString(1, username);
             statement.setString(2, email);
-            statement.setString(3, this.hash(password));
+            statement.setString(3, password);
 
             try (ResultSet rs = statement.executeQuery()) {
                 if (rs.next()) {
@@ -107,7 +98,7 @@ public class JdbcUserRepository implements UserRepository {
             throws SQLException {
 
         String sql = """
-            SELECT id, username, email, created_at, password_hash
+            SELECT *
             FROM users
             WHERE username = ?
             """;
@@ -153,46 +144,10 @@ public class JdbcUserRepository implements UserRepository {
         }
     }
 
-    private Optional<User> getUserByName(String username) throws SQLException {
-        String sql = """
-            SELECT id, username, email, password_hash, created_at
-            FROM users
-            WHERE username = ?
-            """;
-
-        try (
-            Connection connection = dataSource.getConnection();
-            PreparedStatement statement =
-                connection.prepareStatement(sql)
-        ) {
-
-            statement.setString(1, username);
-
-            try (ResultSet rs = statement.executeQuery()) {
-
-                if (rs.next()) {
-                    return Optional.of(mapUser(rs));
-                }
-                else{
-                    //User not found
-                }
-            }
-        }
-
-        return Optional.empty();
-    }
-
     @Override
-    public boolean verifyPassword(String username, String password) throws SQLException {
-        Optional<User> user = getUserByName(username);
-        if(user.isEmpty())
-        {
-            throw new SQLException("User not found");
-        };
+    public boolean existsByUsername(String username) throws SQLException{
+        Optional<User> user = findByUsername(username);
 
-        User userObj = user.get();
-
-
-        return this.verify(password, userObj.passwordHash());
+        return !user.isEmpty();
     }
 }

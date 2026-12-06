@@ -9,12 +9,22 @@
 plugins {
     id("org.springframework.boot") version "3.5.7"
     id("io.spring.dependency-management") version "1.1.7"
+    id("org.flywaydb.flyway") version "13.13.0"
     java
 }
 
 repositories {
     // Use Maven Central for resolving dependencies.
     mavenCentral()
+}
+
+buildscript {
+    repositories {
+        mavenCentral()
+    }
+    dependencies {
+        classpath("org.flywaydb:flyway-database-postgresql:13.13.0")
+    }
 }
 
 dependencies {
@@ -35,7 +45,10 @@ dependencies {
 
     // Flyway
     implementation("org.flywaydb:flyway-core")
+    runtimeOnly("org.flywaydb:flyway-database-postgresql")
     implementation("org.flywaydb:flyway-database-postgresql")
+    implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.15")
+
 
     // Password hashing
     implementation("org.springframework.security:spring-security-crypto")
@@ -47,6 +60,18 @@ dependencies {
     implementation("org.springframework.security:spring-security-crypto:7.0.0")
     implementation("org.bouncycastle:bcprov-jdk18on:1.78.1")
     
+    implementation("org.springframework.boot:spring-boot-starter-security")
+
+    // JWT
+    implementation("io.jsonwebtoken:jjwt-api:0.12.6")
+    runtimeOnly("io.jsonwebtoken:jjwt-impl:0.12.6")
+    runtimeOnly("io.jsonwebtoken:jjwt-jackson:0.12.6")
+
+    compileOnly("org.projectlombok:lombok")
+    annotationProcessor("org.projectlombok:lombok")
+
+    testCompileOnly("org.projectlombok:lombok")
+    testAnnotationProcessor("org.projectlombok:lombok")
 }
 
 testing {
@@ -64,4 +89,14 @@ java {
     toolchain {
         languageVersion = JavaLanguageVersion.of(21)
     }
+}
+
+flyway {
+    url = "jdbc:postgresql://localhost:5432/biller"
+    user = "postgres"
+    password = System.getenv("FLYWAY_PASSWORD")
+
+    locations = arrayOf(
+        "filesystem:${project.projectDir}/src/main/resources/db/migration"
+    )
 }

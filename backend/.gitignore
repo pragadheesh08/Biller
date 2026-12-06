@@ -9,3 +9,4 @@ bin
 .kotlin
 
 app/src/main/resources/application.properties
+.vscode

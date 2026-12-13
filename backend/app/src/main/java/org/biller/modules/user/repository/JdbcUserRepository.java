@@ -2,14 +2,14 @@ package org.biller.modules.user.repository;
 
 import org.biller.modules.user.model.Role;
 import org.biller.modules.user.model.User;
-import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Repository;
 
 import javax.sql.DataSource;
 
 import java.sql.*;
 import java.util.Optional;
+import java.util.List;
+import java.util.ArrayList;
 
 @Repository
 public class JdbcUserRepository implements UserRepository {
@@ -69,7 +69,7 @@ public class JdbcUserRepository implements UserRepository {
             throws SQLException {
 
         String sql = """
-            SELECT id, username, email, created_at
+            SELECT id, username, email, role, password_hash, created_at
             FROM users
             WHERE id = ?
             """;
@@ -149,5 +149,30 @@ public class JdbcUserRepository implements UserRepository {
         Optional<User> user = findByUsername(username);
 
         return !user.isEmpty();
+    }
+
+    @Override
+    public List<User> findAll() throws SQLException {
+
+        String sql = """
+            SELECT id, username, email, role, password_hash, created_at
+            FROM users
+            ORDER BY id
+            """;
+
+        List<User> users = new ArrayList<>();
+
+        try (
+            Connection connection = dataSource.getConnection();
+            PreparedStatement statement = connection.prepareStatement(sql);
+            ResultSet rs = statement.executeQuery()
+        ) {
+
+            while (rs.next()) {
+                users.add(mapUser(rs));
+            }
+        }
+
+        return users;
     }
 }

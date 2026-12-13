@@ -2,7 +2,7 @@ package org.biller.modules.user.repository;
 
 import java.sql.SQLException;
 import java.util.Optional;
-
+import java.util.List;
 import org.biller.modules.user.model.User;
 
 public interface UserRepository {
@@ -15,6 +15,8 @@ public interface UserRepository {
 
     Optional<User> findByUsername(String username)
         throws SQLException;
+
+    List<User> findAll() throws SQLException;
 
     boolean updateUsername(long id, String newName)
         throws SQLException;

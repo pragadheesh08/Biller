@@ -13,15 +13,20 @@ import java.math.RoundingMode;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import jakarta.validation.Valid;
+import org.biller.modules.customer.repository.CustomerRepository;
 
 @RestController
 @RequestMapping("/api/invoice")
 public class InvoiceController {
 
     private final InvoiceRepository invoiceRepository;
+    private final CustomerRepository customerRepository;
 
-    public InvoiceController(InvoiceRepository invoiceRepository) {
+    public InvoiceController(InvoiceRepository invoiceRepository, CustomerRepository customerRepository) {
         this.invoiceRepository = invoiceRepository;
+        this.customerRepository = customerRepository;
+
     }
 
     // CALCULATE GST AND PRODUCT FINAL PRICE
@@ -126,9 +131,16 @@ public class InvoiceController {
     // CREATE INVOICE
     @PostMapping("/")
     public ResponseEntity<InvoiceResponse> createInvoice(
-            @RequestBody CreateInvoiceRequest request) {
+            @Valid @RequestBody CreateInvoiceRequest request) {
 
         try {
+
+            if (customerRepository.findById(request.customerId()).isEmpty()) {
+                return ResponseEntity.badRequest()
+                    .body(new InvoiceResponse(
+                    "Customer not found", null, List.of()
+                ));
+            }
 
             List<InvoiceItem> products =
                 calculateProducts(request.products());
@@ -231,16 +243,23 @@ public class InvoiceController {
     @PutMapping("/{id}")
     public ResponseEntity<InvoiceResponse> updateInvoice(
             @PathVariable long id,
-            @RequestBody CreateInvoiceRequest request) {
+            @Valid @RequestBody CreateInvoiceRequest request) {
 
         try {
-            Invoice existing = invoiceRepository.findById(id);
 
+            Invoice existing = invoiceRepository.findById(id);
+            
             if (existing == null) {
                 return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(new InvoiceResponse("FAILURE", null, List.of()));
+                .body(new InvoiceResponse("FAILURE", null, List.of()));
             }
-
+            
+            if (customerRepository.findById(request.customerId()).isEmpty()) {
+                return ResponseEntity.badRequest()
+                    .body(new InvoiceResponse(
+                    "Customer not found", null, List.of()
+                ));
+            }
             List<InvoiceItem> products =
                 calculateProducts(request.products());
 

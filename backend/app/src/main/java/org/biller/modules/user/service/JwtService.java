@@ -31,8 +31,8 @@ public class JwtService {
     public boolean isTokenValid(String token, UserDetails userDetails) {
         Claims claims = extractClaims(token);
 
-        return claims.getSubject().equals(userDetails.getUsername())
-                && claims.getExpiration().after(new Date());
+        return claims.getSubject() != null
+                && claims.getSubject().equals(userDetails.getUsername());
     }
 
     private Claims extractClaims(String token) {

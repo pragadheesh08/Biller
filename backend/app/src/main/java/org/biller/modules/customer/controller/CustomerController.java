@@ -74,7 +74,7 @@ public class CustomerController {
         }
     }
     @PutMapping ("/{id}")
-    public ResponseEntity<CustomerResponse> updatecustomer(@PathVariable Long id, @RequestBody CreateCustomerRequest request){
+    public ResponseEntity<CustomerResponse> updatecustomer(@PathVariable Long id, @Valid @RequestBody CreateCustomerRequest request){
         try{
             Customer updated = new Customer(id,
                 request.name(),

@@ -6,6 +6,9 @@ import org.biller.modules.user.model.User;
 import org.biller.modules.user.repository.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import java.util.List;
+import java.util.stream.Collectors;
+import org.biller.modules.user.dto.UserResponse;
 
 @Service
 public class UserService {
@@ -34,5 +37,23 @@ public class UserService {
             e.printStackTrace();
         }
         return  null;
+    }
+    public List<UserResponse> getAllUsers() {
+
+    try {
+        return userRepository.findAll()
+            .stream()
+            .map(user -> new UserResponse(
+                user.id(),
+                user.username(),
+                user.email(),
+                user.role(),
+                user.createdAt()
+            ))
+            .collect(Collectors.toList());
+
+    } catch (SQLException e) {
+        throw new RuntimeException("Failed to retrieve users", e);
+    }
     }
 }
